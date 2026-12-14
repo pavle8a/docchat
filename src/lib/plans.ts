@@ -9,7 +9,9 @@ export type Plan = {
   name: string;
   price: number; // US dollars per month
   description: string;
-  features: string[];
+  documentLimit: number;
+  dailyQuestionLimit: number;
+  support: string;
 };
 
 export const PLANS: Plan[] = [
@@ -17,24 +19,18 @@ export const PLANS: Plan[] = [
     id: "free",
     name: "Free",
     price: 0,
-    description: "Try DocChat with a few documents.",
-    features: [
-      "Up to 3 PDF documents",
-      "20 questions per day",
-      "Answers with sources",
-      "Email support",
-    ],
+    description: "For trying DocChat with a few documents.",
+    documentLimit: 3,
+    dailyQuestionLimit: 20,
+    support: "Email",
   },
   {
     id: "pro",
     name: "Pro",
     price: 19,
-    description: "For teams that answer questions every day.",
-    features: [
-      "Up to 50 PDF documents",
-      "500 questions per day",
-      "Answers with sources",
-      "Priority support",
-    ],
+    description: "For teams answering questions every day.",
+    documentLimit: 50,
+    dailyQuestionLimit: 500,
+    support: "Priority email",
   },
 ];

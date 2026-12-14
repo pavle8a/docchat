@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ChatPreview } from "@/components/chat-preview";
+import { buttonClass } from "@/components/ui/button";
 import { PLANS } from "@/lib/plans";
 
 export default function HomePage() {
@@ -23,98 +25,59 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      {/* soft background glow */}
-      <div className="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[500px] bg-gradient-to-b from-brand-100 to-transparent opacity-70" />
-
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
-            AI answers grounded in your documents
-          </span>
-
-          <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            Your documents, answering your customers&apos; questions.
-          </h1>
-
-          <p className="mt-5 max-w-xl text-lg text-slate-600">
-            Upload your handbooks, price lists and FAQs. DocChat answers questions in plain English,
-            only from what you uploaded, and shows the source of every answer. If the answer
-            isn&apos;t in your documents, it says so.
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/signup"
-              className="rounded-lg bg-brand-600 px-5 py-3 text-center font-medium text-white shadow-sm hover:bg-brand-700"
-            >
-              Start for free
-            </Link>
-            <Link
-              href="/#how-it-works"
-              className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-center font-medium text-slate-700 hover:bg-slate-50"
-            >
-              See how it works
-            </Link>
-          </div>
-
-          <p className="mt-4 text-sm text-slate-500">No credit card required.</p>
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <div className="max-w-2xl">
+        <h1 className="text-3xl font-bold sm:text-4xl">
+          Answer resident questions from your own documents.
+        </h1>
+        <p className="mt-6 max-w-xl text-lg text-ink-2">
+          Upload your handbook, fee schedule and maintenance FAQ. DocChat answers in plain English,
+          cites the exact section, and says so when your documents don&apos;t cover a question.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link href="/signup" className={buttonClass("primary")}>
+            Start for free
+          </Link>
+          <Link href="/#how-it-works" className={buttonClass("secondary")}>
+            See how it works
+          </Link>
+          <span className="text-sm text-ink-3">Free plan, no credit card.</span>
         </div>
+      </div>
 
+      <div className="mt-12 lg:mt-16">
         <ChatPreview />
+        <p className="mt-3 text-xs text-ink-3">
+          Try it: click the numbered citations to see the source text.
+        </p>
       </div>
     </section>
   );
 }
 
-/** A static picture of the chat, so visitors see the product right away. */
-function ChatPreview() {
+/* ---------- Shared section layout: heading on the left, content on the right ---------- */
+
+function Section({
+  id,
+  title,
+  intro,
+  children,
+}: {
+  id?: string;
+  title: string;
+  intro: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-brand-100/60 sm:p-6">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <p className="text-sm font-semibold text-slate-900">Harbor Lane Property Management</p>
-          <p className="text-xs text-slate-500">3 documents</p>
+    <section id={id} className="scroll-mt-14 border-t border-line">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-12">
+        <div className="min-w-0 lg:col-span-4">
+          <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
+          <p className="mt-4 text-base text-ink-2">{intro}</p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-          Online
-        </span>
+        <div className="min-w-0 lg:col-span-8">{children}</div>
       </div>
-
-      <div className="space-y-4 pt-4 text-sm">
-        <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2.5 text-white">
-          I&apos;m getting a dog. What will it cost and what are the rules?
-        </div>
-
-        <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-3 text-slate-800">
-          <p>
-            A dog costs a <strong>$300 refundable pet deposit</strong> plus{" "}
-            <strong>$35 per month</strong> in pet rent.
-          </p>
-          <p className="mt-2">
-            You can have up to 2 pets, and each dog can weigh up to 50 lbs. Register your dog with
-            the office before it moves in, with a photo and proof of rabies vaccination.
-          </p>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            <SourceChip label="Fees & Pricing > 4. Pet Fees" />
-            <SourceChip label="Tenant Handbook > 4. Pets" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SourceChip({ label }: { label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600">
-      <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 text-brand-500">
-        <path d="M4 3a2 2 0 0 1 2-2h5l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V3Z" />
-      </svg>
-      {label}
-    </span>
+    </section>
   );
 }
 
@@ -123,166 +86,165 @@ function SourceChip({ label }: { label: string }) {
 const features = [
   {
     title: "Answers only from your documents",
-    text: "DocChat doesn't guess. Every answer is built from the PDFs you uploaded, nothing else.",
+    text: "DocChat doesn't use outside knowledge. Every answer is built from the PDFs you uploaded.",
   },
   {
-    title: "Sources for every answer",
-    text: "Each answer shows which document and section it came from, so anyone can check it.",
+    title: "A citation for every claim",
+    text: "Numbered citations sit inside the answer. Click one to read the exact section it came from.",
   },
   {
-    title: "Honest when it doesn't know",
-    text: "If your documents don't cover a question, DocChat says so clearly instead of making something up.",
+    title: "Says when it doesn't know",
+    text: "If your documents don't cover a question, DocChat tells the resident instead of guessing.",
   },
   {
-    title: "Safety first",
-    text: "For emergencies, DocChat leads with the emergency instructions from your documents.",
+    title: "Emergency instructions first",
+    text: "For a gas smell or a flood, the answer starts with the emergency steps from your documents.",
   },
   {
-    title: "Private by design",
-    text: "Each account only sees its own documents. Data is protected at the database level.",
+    title: "Questions across documents",
+    text: "“What does a dog cost and what are the rules?” pulls from your fee schedule and handbook together.",
   },
   {
-    title: "Fast, streaming answers",
-    text: "Answers appear word by word in seconds, like a conversation with a colleague.",
+    title: "Private to your account",
+    text: "Each account sees only its own documents, enforced by the database, not just the app.",
   },
 ];
 
 function Features() {
   return (
-    <section id="features" className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Features"
-          title="Everything you need to turn documents into answers"
-          text="Built for businesses that get the same questions every day."
-        />
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => (
-            <div key={feature.title} className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
-                  <path
-                    fillRule="evenodd"
-                    d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h3 className="mt-4 font-semibold text-slate-900">{feature.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{feature.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Section
+      id="features"
+      title="Built for questions with one right answer"
+      intro="Rent due dates, pet fees, quiet hours, repair times. The answers are already in your documents."
+    >
+      <dl className="grid gap-x-12 sm:grid-cols-2">
+        {features.map((feature) => (
+          <div key={feature.title} className="border-t border-line py-6">
+            <dt className="text-base font-semibold">{feature.title}</dt>
+            <dd className="mt-2 text-sm text-ink-2">{feature.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
   );
 }
 
-/* ---------- How it works ---------- */
+/* ---------- How it works (a real sequence, so the steps are numbered) ---------- */
 
 const steps = [
   {
     title: "Upload your PDFs",
-    text: "Add handbooks, price lists, policies or FAQs. DocChat reads them and splits them into sections.",
+    text: "DocChat splits each document at its section headings, so a fee table stays together with its heading.",
   },
   {
-    title: "Ask a question",
-    text: "Type a question in plain English, like you would ask a colleague.",
+    title: "Residents or staff ask a question",
+    text: "In plain English, the way they would ask at the front desk.",
   },
   {
-    title: "Get a sourced answer",
-    text: "DocChat finds the relevant sections and writes an answer, with the sources listed underneath.",
+    title: "DocChat answers with sources",
+    text: "It finds the most relevant sections across all your documents and writes a short answer that cites them.",
   },
 ];
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="How it works"
-          title="Up and running in three steps"
-          text="No training, no setup calls. If you have PDFs, you're ready."
-        />
-
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step.title} className="rounded-xl border border-slate-200 p-6">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">
-                {index + 1}
-              </span>
-              <h3 className="mt-4 font-semibold text-slate-900">{step.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    <Section
+      id="how-it-works"
+      title="From PDF to answer in three steps"
+      intro="No training and no setup call. If you have the documents, you're ready."
+    >
+      <ol>
+        {steps.map((step, index) => (
+          <li
+            key={step.title}
+            className="grid grid-cols-[32px_1fr] gap-4 border-t border-line py-6 sm:grid-cols-[48px_1fr]"
+          >
+            <span className="font-display text-xl font-semibold tabular-nums text-ink-3">
+              {index + 1}
+            </span>
+            <div>
+              <h3 className="text-base font-semibold">{step.title}</h3>
+              <p className="mt-2 max-w-xl text-sm text-ink-2">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }
 
-/* ---------- Pricing preview ---------- */
+/* ---------- Pricing preview: a comparison table ---------- */
 
 function PricingPreview() {
+  const rows: { label: string; value: (plan: (typeof PLANS)[number]) => string }[] = [
+    { label: "Documents", value: (p) => `Up to ${p.documentLimit}` },
+    { label: "Questions per day", value: (p) => String(p.dailyQuestionLimit) },
+    { label: "Answers with citations", value: () => "Included" },
+    { label: "Support", value: (p) => p.support },
+  ];
+
   return (
-    <section id="pricing" className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Pricing"
-          title="Simple pricing"
-          text="Start free. Upgrade when your team needs more."
-        />
-
-        <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
-          {PLANS.map((plan) => {
-            const highlighted = plan.id === "pro";
-            return (
-              <div
-                key={plan.id}
-                className={`rounded-2xl border bg-white p-8 ${
-                  highlighted ? "border-brand-500 shadow-lg shadow-brand-100" : "border-slate-200"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
-                  {highlighted && (
-                    <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-                      Most popular
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-sm text-slate-600">{plan.description}</p>
-                <p className="mt-6">
-                  <span className="text-4xl font-bold text-slate-900">${plan.price}</span>
-                  <span className="text-slate-500"> / month</span>
-                </p>
-
-                <ul className="mt-6 space-y-3 text-sm text-slate-700">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-center gap-2">
-                      <span className="text-brand-600">✓</span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href="/signup"
-                  className={`mt-8 block rounded-lg px-4 py-2.5 text-center font-medium ${
-                    highlighted
-                      ? "bg-brand-600 text-white hover:bg-brand-700"
-                      : "border border-slate-300 text-slate-700 hover:bg-slate-50"
-                  }`}
+    <Section
+      id="pricing"
+      title="Simple pricing"
+      intro="Start on the free plan. Upgrade when your team needs more documents or questions."
+    >
+      <div className="overflow-x-auto rounded-lg border border-line">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="align-top">
+              <th className="w-1/4 p-3 font-normal sm:w-1/3 sm:p-4" />
+              {PLANS.map((plan) => (
+                <th
+                  key={plan.id}
+                  scope="col"
+                  className={`p-3 font-normal sm:p-4 ${plan.id === "pro" ? "bg-surface" : ""}`}
                 >
-                  {highlighted ? "Start with Pro" : "Start for free"}
-                </Link>
-              </div>
-            );
-          })}
-        </div>
+                  <span className="block font-display text-xl font-semibold">{plan.name}</span>
+                  <span className="mt-2 block">
+                    <span className="font-display text-3xl font-bold tabular-nums">
+                      ${plan.price}
+                    </span>
+                    <span className="whitespace-nowrap text-ink-3"> / month</span>
+                  </span>
+                  <span className="mt-2 block text-xs text-ink-3">{plan.description}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label} className="border-t border-line">
+                <th scope="row" className="px-3 py-3 font-normal text-ink-2 sm:px-4">
+                  {row.label}
+                </th>
+                {PLANS.map((plan) => (
+                  <td
+                    key={plan.id}
+                    className={`px-3 py-3 tabular-nums sm:px-4 ${plan.id === "pro" ? "bg-surface" : ""}`}
+                  >
+                    {row.value(plan)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr className="border-t border-line">
+              <td className="p-3 sm:p-4" />
+              {PLANS.map((plan) => (
+                <td key={plan.id} className={`p-3 sm:p-4 ${plan.id === "pro" ? "bg-surface" : ""}`}>
+                  <Link
+                    href="/signup"
+                    className={buttonClass(plan.id === "pro" ? "primary" : "secondary", "sm")}
+                  >
+                    {plan.id === "pro" ? "Start with Pro" : "Start for free"}
+                  </Link>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -290,33 +252,18 @@ function PricingPreview() {
 
 function FinalCta() {
   return (
-    <section className="py-20">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="rounded-2xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
-          <h2 className="text-3xl font-bold tracking-tight">Stop answering the same questions.</h2>
-          <p className="mx-auto mt-3 max-w-xl text-brand-100">
-            Upload your documents and let DocChat handle the rest, with a source for every answer.
+    <section className="border-t border-line">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-20 sm:px-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-xl">
+          <h2 className="text-2xl font-bold sm:text-3xl">Stop answering the same questions.</h2>
+          <p className="mt-4 text-base text-ink-2">
+            Create a free account, upload your first PDF, and ask it something.
           </p>
-          <Link
-            href="/signup"
-            className="mt-8 inline-block rounded-lg bg-white px-5 py-3 font-medium text-brand-700 hover:bg-brand-50"
-          >
-            Get started for free
-          </Link>
         </div>
+        <Link href="/signup" className={buttonClass("primary")}>
+          Start for free
+        </Link>
       </div>
     </section>
-  );
-}
-
-/* ---------- Shared ---------- */
-
-function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="text-sm font-semibold text-brand-600">{eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{title}</h2>
-      <p className="mt-3 text-slate-600">{text}</p>
-    </div>
   );
 }

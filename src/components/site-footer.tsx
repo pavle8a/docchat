@@ -3,10 +3,10 @@ import { Logo } from "./logo";
 /** Footer shown on public (marketing) pages. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-slate-200">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6">
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Logo />
-        <p>A portfolio demo. Payments run in Stripe test mode; no real charges.</p>
+        <p>Portfolio demo. Payments run in Stripe test mode, so no real charges are made.</p>
       </div>
     </footer>
   );
