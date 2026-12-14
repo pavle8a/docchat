@@ -14,14 +14,23 @@ const documents = [
   "Harbor Lane - Maintenance FAQ.pdf",
 ];
 
+// Each source is split into before / match / after, so the part of the
+// source that supports the answer can be highlighted.
 const sources = {
   1: {
+    document: documents[1],
     path: "Fees & Pricing › 4. Pet Fees",
-    text: "Dog: pet deposit (refundable) $300, monthly pet rent $35. Maximum 2 pets per apartment. Dogs up to 50 lbs each.",
+    before: "Dog: pet deposit (refundable) ",
+    match: "$300, monthly pet rent $35",
+    after: ". Maximum 2 pets per apartment. Dogs up to 50 lbs each.",
   },
   2: {
+    document: documents[0],
     path: "Tenant Handbook › 4. Pets",
-    text: "Each dog may weigh up to 50 lbs when fully grown. Every pet must be registered with the office before it moves in, with a photo and proof of current rabies vaccination.",
+    before: "Each dog may weigh up to 50 lbs when fully grown. ",
+    match:
+      "Every pet must be registered with the office before it moves in, with a photo and proof of current rabies vaccination.",
+    after: "",
   },
 } as const;
 
@@ -49,7 +58,12 @@ export function ChatPreview() {
           <p className="px-2 pb-2 text-xs font-medium text-ink-3">Documents</p>
           <ul className="space-y-1">
             {documents.map((name) => (
-              <li key={name} className="flex items-center gap-2 rounded-md px-2 py-2 text-sm">
+              <li
+                key={name}
+                className={`flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors ${
+                  open && sources[open].document === name ? "bg-accent-soft text-accent" : ""
+                }`}
+              >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" aria-hidden />
                 <span className="truncate" title={name}>
                   {name.replace("Harbor Lane - ", "")}
@@ -67,8 +81,8 @@ export function ChatPreview() {
 
           <div className="mt-6 max-w-xl space-y-3 text-base">
             <p>
-              A dog costs a <strong className="font-semibold">$300 refundable pet deposit</strong>{" "}
-              plus <strong className="font-semibold">$35 a month</strong> in pet rent.{" "}
+              A dog costs a <Highlight>$300 refundable pet deposit</Highlight> plus{" "}
+              <Highlight>$35 a month</Highlight> in pet rent.{" "}
               <Citation n={1} open={open === 1} onClick={() => toggle(1)} />
             </p>
             <div className="relative">
@@ -123,7 +137,16 @@ function SourcePopover({ n }: { n: SourceNumber }) {
         </span>
         {source.path}
       </p>
-      <p className="mt-2 border-l-2 border-line pl-3 text-sm text-ink-2">{source.text}</p>
+      <p className="mt-2 border-l-2 border-accent pl-3 text-sm text-ink-2">
+        {source.before}
+        <mark className="rounded-sm bg-highlight px-0.5 text-ink">{source.match}</mark>
+        {source.after}
+      </p>
     </div>
   );
+}
+
+/** A highlighter mark on the key facts of an answer. */
+function Highlight({ children }: { children: React.ReactNode }) {
+  return <mark className="rounded-sm bg-highlight px-0.5 font-semibold text-ink">{children}</mark>;
 }

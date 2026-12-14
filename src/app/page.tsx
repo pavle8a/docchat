@@ -159,7 +159,7 @@ function HowItWorks() {
             key={step.title}
             className="grid grid-cols-[32px_1fr] gap-4 border-t border-line py-6 sm:grid-cols-[48px_1fr]"
           >
-            <span className="font-display text-xl font-semibold tabular-nums text-ink-3">
+            <span className="font-display text-xl font-semibold tabular-nums text-accent">
               {index + 1}
             </span>
             <div>
@@ -198,7 +198,7 @@ function PricingPreview() {
                 <th
                   key={plan.id}
                   scope="col"
-                  className={`p-3 font-normal sm:p-4 ${plan.id === "pro" ? "bg-surface" : ""}`}
+                  className={`p-3 font-normal sm:p-4 ${plan.id === "pro" ? "border-t-2 border-accent bg-surface" : ""}`}
                 >
                   <span className="block font-display text-xl font-semibold">{plan.name}</span>
                   <span className="mt-2 block">

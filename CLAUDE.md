@@ -39,9 +39,14 @@ selected/active states, the one key number on a screen. Primary buttons use ink,
 | `accent`              | `#0F6B5E` | Harbor green, used sparingly                     |
 | `accent-hover`        | `#0B574C` | Hover for accent elements                        |
 | `accent-soft`         | `#E8F3F0` | Active citation / selected row background        |
+| `highlight`           | `#FDE9A8` | Highlighter: key facts in answers, matching source text |
 | `danger` / `danger-soft`   | `#B42318` / `#FEF3F2` | Errors                              |
 | `warning` / `warning-soft` | `#B54708` / `#FFFAEB` | Processing, limits close             |
 | `success` / `success-soft` | `#067647` / `#ECFDF3` | Ready / done states                  |
+
+The highlighter is the one warm pop of color. Use it only as `<mark className="rounded-sm
+bg-highlight px-0.5 text-ink">` on a few words: the key facts in an AI answer and the exact
+matching words in the source text. Never as a background for buttons, panels or sections.
 
 Status colors appear as small text or a 6px dot, never as big filled areas.
 
@@ -132,6 +137,7 @@ Sources look like a real product, not a box under the answer:
 - Inside the answer text, small numbered citations: `[1]` style chips, `text-xs tabular-nums`,
   `rounded-sm border border-line px-1`, accent text. Placed right after the sentence they support.
 - Clicking a citation opens a popover (`shadow-popover rounded-lg border`) with the section path
-  ("Fees & Pricing › 4. Pet Fees") and the exact source text. The active chip gets
-  `bg-accent-soft border-accent`. On mobile the popover becomes a bottom sheet.
+  ("Fees & Pricing › 4. Pet Fees") and the exact source text, with the words that support the
+  answer marked in `highlight`. The active chip gets `bg-accent-soft border-accent`, and the cited
+  document is selected in the document list. On mobile the popover becomes a bottom sheet.
 - The same document can be cited more than once; numbers follow the order of first use.

@@ -24,6 +24,9 @@
   --color-accent-hover: #0b574c;
   --color-accent-soft: #e8f3f0;
 
+  /* Highlighter: marks the key facts in an answer and the matching source text */
+  --color-highlight: #fde9a8;
+
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
   --color-warning: #b54708;
