@@ -35,7 +35,12 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
    is ON; `/auth/callback` handles the link, `/login?notice=link` explains a failed link. Vercel
    has `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (type Config, all
    environments). Real secrets (service role, Claude, Stripe) must use type Secret, no `PUBLIC_`.
-3. PDF upload: store the file in Storage, extract text, chunk, embed, save to the database; list
+3. Done (merged to `main`). The SQL in `supabase/migrations/` is run by hand in the SQL Editor.
+   The project does NOT auto-grant new tables to the API: every new table needs
+   `grant ... to authenticated` (never `anon`) besides its RLS policies. Edge Function `embed`
+   (gte-small, Verify JWT on) is deployed via the dashboard editor; its file must be `index.ts`.
+   `npm run preview-chunks -- <pdf>` prints how a PDF is chunked.
+   PDF upload: store the file in Storage, extract text, chunk, embed, save to the database; list
    documents with status. Chunking: split by section heading, not by character count; keep each
    table together with its heading in one chunk; start every chunk with document title and section
    heading (e.g. "Fees & Pricing > 4. Pet Fees"); keep chunks under ~300 words (gte-small reads
