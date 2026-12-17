@@ -44,7 +44,7 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
     .from(BUCKET)
     .upload(storagePath, bytes, { contentType: "application/pdf" });
   if (uploadError) {
-    console.error("Storage upload failed:", uploadError);
+    console.error("Storage upload failed:", uploadError.message);
     return { error: "The file could not be uploaded. Check your connection and try again." };
   }
 
@@ -53,7 +53,7 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
     .from("documents")
     .insert({ ...doc, size_bytes: file.size });
   if (insertError) {
-    console.error("Saving document failed:", insertError);
+    console.error("Saving document failed:", insertError.message);
     await supabase.storage.from(BUCKET).remove([storagePath]);
     return { error: "The document could not be saved. Try again in a minute." };
   }

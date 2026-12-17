@@ -66,7 +66,7 @@ export async function processDocument(
       })),
     );
     if (insertError) {
-      console.error("Saving chunks failed:", insertError);
+      console.error("Saving chunks failed:", insertError.message);
       throw new ProcessingError("The document could not be saved. Try again in a minute.");
     }
 

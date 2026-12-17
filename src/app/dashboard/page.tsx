@@ -56,7 +56,7 @@ async function DocumentList() {
     .returns<DocumentRow[]>();
 
   if (error) {
-    console.error("Loading documents failed:", error);
+    console.error("Loading documents failed:", error.code, error.message);
     return (
       <div className="rounded-md bg-danger-soft p-4 text-sm text-danger">
         <p>Your documents could not be loaded. Check your connection and try again.</p>

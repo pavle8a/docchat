@@ -40,6 +40,11 @@ create index chunks_user_id_idx on public.chunks (user_id);
 create index chunks_embedding_idx on public.chunks
   using hnsw (embedding extensions.vector_cosine_ops);
 
+-- Let logged-in users reach these tables through the API (new Supabase projects
+-- don't do this automatically). Visitors who aren't logged in (anon) get nothing.
+grant select, insert, update, delete on public.documents to authenticated;
+grant select, insert, delete on public.chunks to authenticated;
+
 -- Row Level Security: every user can only see and change their own rows.
 alter table public.documents enable row level security;
 alter table public.chunks enable row level security;
