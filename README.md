@@ -15,6 +15,8 @@ Demo company: **Harbor Lane Property Management** (sample PDFs in `demo-docs/`).
 
 ## Run locally
 
+Copy `.env.example` to `.env.local` and fill in your Supabase URL and publishable key.
+
 ```bash
 npm install
 npm run dev

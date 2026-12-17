@@ -7,6 +7,49 @@ documents with numbered citations. Demo company: Harbor Lane Property Management
 Work in phases; after each phase stop and explain how to test it. Secrets live only in
 `.env.local` (git-ignored). Every Supabase table uses Row Level Security.
 
+## Working with the owner
+
+- Beginner, on Windows (PowerShell, VS Code). Explain every step they must do themselves
+  (accounts, dashboard settings, clicks) click by click. Keep code clean and simple: they must be
+  able to explain it to clients.
+- After each phase: STOP, give a short test checklist, and wait for "next".
+- When the owner is busy, build the phase on a git branch and leave them a checklist; merge into
+  `main` (which Vercel deploys) only after they've tested it and said "merge".
+
+## Stack (use exactly this)
+
+Next.js 16 (App Router, TypeScript, `src/`, Cache Components on) + Tailwind v4 · Supabase (Auth
+email/password, Postgres + pgvector, Storage) · embeddings in a Supabase Edge Function with the
+built-in gte-small model (`Supabase.ai.Session('gte-small')`, no external embedding API) · answers
+from the Claude API with `claude-haiku-5-5` (cheapest Haiku), streamed · Stripe Checkout in TEST
+mode (Free and Pro plans, see `src/lib/plans.ts`) · Vercel. GitHub: pavle8a/docchat. Live:
+https://docchat-seven.vercel.app
+
+Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current time needs
+`<Suspense>`, and the Supabase session check needs `await io()` first (see `src/lib/auth.ts`).
+
+## Phases
+
+1. Done. Setup, landing page, GitHub, Vercel, then the design-system redesign.
+2. Done (merged to `main`). Sign up / log in / log out, protected `/dashboard`. Email confirmation
+   is ON; `/auth/callback` handles the link, `/login?notice=link` explains a failed link. Vercel
+   has `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (type Config, all
+   environments). Real secrets (service role, Claude, Stripe) must use type Secret, no `PUBLIC_`.
+3. PDF upload: store the file in Storage, extract text, chunk, embed, save to the database; list
+   documents with status. Chunking: split by section heading, not by character count; keep each
+   table together with its heading in one chunk; start every chunk with document title and section
+   heading (e.g. "Fees & Pricing > 4. Pet Fees"); keep chunks under ~300 words (gte-small reads
+   ~512 tokens).
+4. Chat: retrieve the top 8 chunks (so questions spanning two documents work), send them to
+   Claude, stream the answer, show numbered citations (see "Chat citations" below). System prompt:
+   answer only from the provided chunks; say clearly when the documents don't cover the question;
+   for safety emergencies, give the emergency instructions from the documents first.
+5. Pricing page with Stripe Checkout (test mode); a Stripe webhook switches the user's plan to Pro.
+6. Demo polish: "Try the demo" button that logs into a demo account (created already confirmed)
+   with the 3 PDFs from `demo-docs/` already uploaded; limit of 20 questions per day per user;
+   mobile layout; loading states; README with screenshots; weekly automatic ping so the free
+   Supabase project doesn't pause.
+
 # Design system
 
 Calm, trustworthy, information-dense. Think Linear, Stripe Dashboard, Notion. Every screen in every
