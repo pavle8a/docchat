@@ -31,12 +31,10 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
 ## Phases
 
 1. Done. Setup, landing page, GitHub, Vercel, then the design-system redesign.
-2. Built on branch `phase-2-auth`: sign up / log in / log out, protected `/dashboard`. Owner logged
-   in successfully locally. Remaining: owner confirms the `io()` fix removed the dev warning,
-   finishes the test list, adds both Supabase env vars in Vercel, then says "merge" (merge to
-   `main`, check the live deploy). Supabase's "Confirm email" switch was not in the Email provider
-   panel, so confirmation is ON; `/auth/callback` handles the link, and `/login?notice=link`
-   explains a failed link.
+2. Done (merged to `main`). Sign up / log in / log out, protected `/dashboard`. Email confirmation
+   is ON; `/auth/callback` handles the link, `/login?notice=link` explains a failed link. Vercel
+   has `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (type Config, all
+   environments). Real secrets (service role, Claude, Stripe) must use type Secret, no `PUBLIC_`.
 3. PDF upload: store the file in Storage, extract text, chunk, embed, save to the database; list
    documents with status. Chunking: split by section heading, not by character count; keep each
    table together with its heading in one chunk; start every chunk with document title and section
