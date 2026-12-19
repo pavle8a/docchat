@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
+import { getUserPlan } from "@/lib/billing";
 import { findRelevantChunks } from "@/lib/chat/retrieve";
+import { questionsLeftToday, recordQuestion } from "@/lib/chat/limits";
 import { buildMessages, SYSTEM_PROMPT } from "@/lib/chat/prompt";
 import { MAX_QUESTION_LENGTH, type ChatEvent, type HistoryMessage } from "@/lib/chat/types";
 
@@ -13,7 +15,7 @@ export const maxDuration = 60;
 
 /**
  * POST /api/chat  { question, history }
- * 1. checks the user is logged in,
+ * 1. checks the user is logged in and under their daily question limit,
  * 2. finds the 8 most relevant chunks of their documents,
  * 3. asks Claude to answer from them, with citations,
  * 4. streams the answer back line by line (see src/lib/chat/types.ts).
@@ -37,6 +39,22 @@ export async function POST(request: Request) {
   if ("error" in input) return Response.json({ error: input.error }, { status: 400 });
   const { question, history } = input;
 
+  // The daily question limit of the user's plan.
+  const { plan } = await getUserPlan(supabase);
+  try {
+    if ((await questionsLeftToday(supabase, plan)) === 0) {
+      const upgrade = plan.id === "free" ? " Upgrade to Pro on the Plan page for more." : "";
+      return Response.json(
+        {
+          error: `You've asked ${plan.dailyQuestionLimit} questions today, the daily limit of the ${plan.name} plan. Ask again tomorrow.${upgrade}`,
+        },
+        { status: 429 },
+      );
+    }
+  } catch {
+    return Response.json({ error: "Your question could not be sent. Try again in a minute." }, { status: 502 });
+  }
+
   // Search with the previous question too, so "and for cats?" still finds the pet fees.
   const previousQuestion = history.findLast((m) => m.role === "user")?.text ?? "";
   let sources;
@@ -51,6 +69,8 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  await recordQuestion(supabase);
 
   const encoder = new TextEncoder();
   const body = new ReadableStream({
