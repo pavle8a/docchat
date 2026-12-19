@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/dashboard/chat", label: "Chat" },
   { href: "/dashboard", label: "Documents" },
+  { href: "/dashboard/plan", label: "Plan" },
 ];
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";

@@ -54,7 +54,14 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
    Claude, stream the answer, show numbered citations (see "Chat citations" below). System prompt:
    answer only from the provided chunks; say clearly when the documents don't cover the question;
    for safety emergencies, give the emergency instructions from the documents first.
-5. Pricing page with Stripe Checkout (test mode); a Stripe webhook switches the user's plan to Pro.
+5. Built on branch `phase-5-stripe` (on top of phase 4), waiting for the owner's test. Needs:
+   SQL `supabase/migrations/20261219010000_subscriptions.sql` run; `SUPABASE_SECRET_KEY`,
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (all type Secret on Vercel); a Stripe webhook
+   endpoint `/api/stripe/webhook` for `checkout.session.completed`,
+   `customer.subscription.updated`, `customer.subscription.deleted`; the Stripe customer portal
+   activated in test mode. Page `/dashboard/plan`; the price is inline `price_data` from
+   `src/lib/plans.ts` (no Stripe Product needed). Uploads respect the plan's document limit.
+   Pricing page with Stripe Checkout (test mode); a Stripe webhook switches the user's plan to Pro.
 6. Demo polish: "Try the demo" button that logs into a demo account (created already confirmed)
    with the 3 PDFs from `demo-docs/` already uploaded; limit of 20 questions per day per user;
    mobile layout; loading states; README with screenshots; weekly automatic ping so the free

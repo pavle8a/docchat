@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { refresh } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { PLANS } from "@/lib/plans";
+import { getUserPlan } from "@/lib/billing";
 import { BUCKET, processDocument } from "@/lib/documents/process";
 import { MAX_FILE_MB } from "@/lib/documents/limits";
 
@@ -29,11 +29,16 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
 
   const supabase = await createClient();
 
-  // Plans are added in Phase 5; until then everyone is on the Free plan.
-  const limit = PLANS.find((p) => p.id === "free")!.documentLimit;
+  // Each plan holds a number of documents (src/lib/plans.ts).
+  const { plan } = await getUserPlan(supabase);
   const { count } = await supabase.from("documents").select("id", { count: "exact", head: true });
-  if ((count ?? 0) >= limit) {
-    return { error: `The Free plan holds up to ${limit} documents. Delete one to upload another.` };
+  if ((count ?? 0) >= plan.documentLimit) {
+    return {
+      error:
+        plan.id === "free"
+          ? `The Free plan holds up to ${plan.documentLimit} documents. Delete one, or upgrade to Pro on the Plan page.`
+          : `The ${plan.name} plan holds up to ${plan.documentLimit} documents. Delete one to upload another.`,
+    };
   }
 
   const id = crypto.randomUUID();
