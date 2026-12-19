@@ -1,26 +1,26 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { buttonClass } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { logOut } from "../(auth)/actions";
+import { MobileNav, SidebarNav } from "./nav";
 
 /**
- * The logged-in app shell: a sidebar on desktop, a top bar on mobile.
+ * The logged-in app shell: a sidebar on desktop, a top bar with tabs on mobile.
+ * It fills the screen exactly and only the page area (<main>) scrolls, so the
+ * chat can keep its message box at the bottom.
  * The parts that need the user (their email) load inside <Suspense>, so the
  * rest of the page shows instantly.
  */
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
-    <div className="flex min-h-full flex-1">
+    <div className="flex h-dvh">
       {/* Sidebar (desktop) */}
       <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-surface md:flex">
         <div className="flex h-14 items-center border-b border-line px-4">
           <Logo />
         </div>
-        <nav className="flex-1 p-3">
-          <SidebarLink href="/dashboard" label="Documents" active />
-        </nav>
+        <SidebarNav />
         <div className="border-t border-line p-3">
           <Suspense fallback={<AccountSkeleton />}>
             <Account />
@@ -30,32 +30,19 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar (mobile) */}
-        <header className="flex h-14 items-center justify-between border-b border-line px-4 md:hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4 md:hidden">
           <Logo />
           <form action={logOut}>
-            <button type="submit" className={buttonClass("ghost", "sm")}>
+            <button type="submit" className={`${buttonClass("ghost", "sm")} max-sm:h-10`}>
               Log out
             </button>
           </form>
         </header>
+        <MobileNav />
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">{children}</main>
       </div>
     </div>
-  );
-}
-
-function SidebarLink({ href, label, active }: { href: string; label: string; active?: boolean }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`flex h-9 items-center rounded-md px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        active ? "bg-white font-medium text-ink ring-1 ring-line" : "text-ink-2 hover:bg-white hover:text-ink"
-      }`}
-    >
-      {label}
-    </Link>
   );
 }
 

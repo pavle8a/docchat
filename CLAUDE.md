@@ -45,7 +45,12 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
    table together with its heading in one chunk; start every chunk with document title and section
    heading (e.g. "Fees & Pricing > 4. Pet Fees"); keep chunks under ~300 words (gte-small reads
    ~512 tokens).
-4. Chat: retrieve the top 8 chunks (so questions spanning two documents work), send them to
+4. Built on branch `phase-4-chat`, waiting for the owner's test. Needs: SQL
+   `supabase/migrations/20261219000000_match_chunks.sql` run, `ANTHROPIC_API_KEY` in `.env.local`
+   and on Vercel (type Secret). Page `/dashboard/chat`, API `src/app/api/chat/route.ts` (NDJSON
+   stream, see `src/lib/chat/types.ts`). Citations use the Claude API citations feature: each chunk
+   is a plain-text document, so `char_location` gives the exact cited sentences to highlight.
+   Chat: retrieve the top 8 chunks (so questions spanning two documents work), send them to
    Claude, stream the answer, show numbered citations (see "Chat citations" below). System prompt:
    answer only from the provided chunks; say clearly when the documents don't cover the question;
    for safety emergencies, give the emergency instructions from the documents first.
