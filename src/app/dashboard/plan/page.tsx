@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getUserPlan } from "@/lib/billing";
+import { getUserPlan, isUpgradePending } from "@/lib/billing";
 import { PLANS, type Plan } from "@/lib/plans";
 import { RefreshWhileProcessing } from "../refresh";
 import { BillingButton } from "./billing-button";
@@ -31,16 +31,21 @@ export default function PlanPage({ searchParams }: PageProps<"/dashboard/plan">)
 }
 
 async function PlanDetails({ searchParams }: { searchParams: PageProps<"/dashboard/plan">["searchParams"] }) {
-  await getCurrentUser();
-  const { checkout } = await searchParams;
+  const user = await getCurrentUser();
+  const { session_id } = await searchParams;
   const supabase = await createClient();
-  const { plan } = await getUserPlan(supabase);
+  const { plan, stripeSubscriptionId } = await getUserPlan(supabase);
   const { count } = await supabase.from("documents").select("id", { count: "exact", head: true });
-  const justPaid = checkout === "success";
+
+  // Back from Stripe Checkout: is this payment saved yet? (Checked with Stripe,
+  // so the notice disappears once the plan is saved, and stays gone after a cancel.)
+  const justPaid = typeof session_id === "string";
+  const waiting =
+    justPaid && plan.id === "free" && (await isUpgradePending(session_id, user.id, stripeSubscriptionId));
 
   return (
     <div className="space-y-8">
-      {justPaid && plan.id === "free" && (
+      {waiting && (
         <p className="flex items-center gap-2 text-sm text-ink-2">
           <span aria-hidden className="size-1.5 rounded-full bg-warning" />
           Payment received. Switching your plan to Pro…

@@ -42,7 +42,8 @@ export async function startCheckout(): Promise<BillingState> {
       client_reference_id: user.id, // tells the webhook whose plan to change
       subscription_data: { metadata: { user_id: user.id } },
       ...(current.stripeCustomerId ? { customer: current.stripeCustomerId } : { customer_email: user.email }),
-      success_url: `${origin}/dashboard/plan?checkout=success`,
+      // Stripe fills in {CHECKOUT_SESSION_ID}, so the plan page knows which payment to wait for.
+      success_url: `${origin}/dashboard/plan?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/dashboard/plan`,
     });
     url = session.url;
