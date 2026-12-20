@@ -24,13 +24,38 @@ export function planById(id: string | null | undefined): Plan {
 export async function getUserPlan(supabase: SupabaseClient) {
   const { data } = await supabase
     .from("subscriptions")
-    .select("plan, status, stripe_customer_id")
-    .maybeSingle<{ plan: string; status: string | null; stripe_customer_id: string | null }>();
+    .select("plan, status, stripe_customer_id, stripe_subscription_id")
+    .maybeSingle<{
+      plan: string;
+      status: string | null;
+      stripe_customer_id: string | null;
+      stripe_subscription_id: string | null;
+    }>();
   return {
     plan: planById(data?.plan),
     status: data?.status ?? null,
     stripeCustomerId: data?.stripe_customer_id ?? null,
+    stripeSubscriptionId: data?.stripe_subscription_id ?? null,
   };
+}
+
+/**
+ * After paying, the user lands back on our site before Stripe's webhook has
+ * saved the new subscription. True while that checkout's subscription is
+ * paid in Stripe but not yet the one saved in our database.
+ */
+export async function isUpgradePending(sessionId: string, userId: string, savedSubscriptionId: string | null) {
+  try {
+    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+    return (
+      session.client_reference_id === userId &&
+      session.status === "complete" &&
+      subscriptionId !== savedSubscriptionId
+    );
+  } catch {
+    return false; // unknown or fake session id: show no notice
+  }
 }
 
 /** Stripe subscription statuses that still give access to Pro. */
