@@ -2,7 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { getUserPlan } from "@/lib/billing";
 import { findRelevantChunks } from "@/lib/chat/retrieve";
-import { questionsLeftToday, recordQuestion } from "@/lib/chat/limits";
+import { isDemoClaims } from "@/lib/auth";
+import { DEMO_DAILY_QUESTION_LIMIT, questionsLeftToday, recordQuestion } from "@/lib/chat/limits";
 import { buildMessages, SYSTEM_PROMPT } from "@/lib/chat/prompt";
 import { MAX_QUESTION_LENGTH, type ChatEvent, type HistoryMessage } from "@/lib/chat/types";
 
@@ -39,17 +40,17 @@ export async function POST(request: Request) {
   if ("error" in input) return Response.json({ error: input.error }, { status: 400 });
   const { question, history } = input;
 
-  // The daily question limit of the user's plan.
+  // The daily question limit of the user's plan (the demo account has its own).
   const { plan } = await getUserPlan(supabase);
+  const isDemo = isDemoClaims(auth.claims);
+  const dailyLimit = isDemo ? DEMO_DAILY_QUESTION_LIMIT : plan.dailyQuestionLimit;
   try {
-    if ((await questionsLeftToday(supabase, plan)) === 0) {
+    if ((await questionsLeftToday(supabase, dailyLimit)) === 0) {
       const upgrade = plan.id === "free" ? " Upgrade to Pro on the Plan page for more." : "";
-      return Response.json(
-        {
-          error: `You've asked ${plan.dailyQuestionLimit} questions today, the daily limit of the ${plan.name} plan. Ask again tomorrow.${upgrade}`,
-        },
-        { status: 429 },
-      );
+      const error = isDemo
+        ? "The demo has reached today's question limit. Create a free account to keep asking, or try the demo again tomorrow."
+        : `You've asked ${dailyLimit} questions today, the daily limit of the ${plan.name} plan. Ask again tomorrow.${upgrade}`;
+      return Response.json({ error }, { status: 429 });
     }
   } catch {
     return Response.json({ error: "Your question could not be sent. Try again in a minute." }, { status: 502 });

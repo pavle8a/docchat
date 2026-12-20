@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "preview-chunks": "tsx --conditions=react-server scripts/preview-chunks.mts"
+    "preview-chunks": "tsx --conditions=react-server scripts/preview-chunks.mts",
+    "setup-demo": "tsx --conditions=react-server scripts/setup-demo.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

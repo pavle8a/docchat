@@ -6,6 +6,8 @@ import { createClient } from "./supabase/server";
 export type CurrentUser = {
   id: string;
   email: string;
+  /** The shared "Try the demo" account, which is read-only (see isDemoClaims). */
+  isDemo: boolean;
 };
 
 /**
@@ -26,5 +28,19 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     redirect("/login");
   }
 
-  return { id: claims.sub, email: String(claims.email ?? "") };
+  return { id: claims.sub, email: String(claims.email ?? ""), isDemo: isDemoClaims(claims) };
 }
+
+/**
+ * The demo account is marked with app_metadata.demo = true by
+ * `npm run setup-demo`. Users can't change their own app_metadata, and the
+ * database checks the same flag (supabase/migrations/20261220000000_demo_account.sql).
+ */
+export function isDemoClaims(claims: { app_metadata?: unknown }) {
+  const appMetadata = (claims.app_metadata ?? {}) as { demo?: unknown };
+  return appMetadata.demo === true;
+}
+
+/** Shown when the demo account tries to change something. */
+export const DEMO_READ_ONLY =
+  "The demo account is read-only. Create a free account to upload your own documents.";

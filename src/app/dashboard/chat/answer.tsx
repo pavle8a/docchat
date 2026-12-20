@@ -196,8 +196,14 @@ type Segment = { kind: "text"; text: string; marked: boolean } | { kind: "cite";
 function toSegments(blocks: Block[], order: number[]) {
   const segments: Segment[] = [];
   let marked = false;
+  let lineStart = true; // is the next block's text at the start of a line?
   for (const block of blocks) {
-    block.text.split("**").forEach((text, i) => {
+    // The answer's list lines start with "- "; show them as bullets.
+    let blockText = block.text.replace(/\n- /g, "\n• ");
+    if (lineStart && blockText.startsWith("- ")) blockText = "• " + blockText.slice(2);
+    if (blockText) lineStart = blockText.endsWith("\n");
+
+    blockText.split("**").forEach((text, i) => {
       if (i > 0) marked = !marked;
       if (text) segments.push({ kind: "text", text, marked });
     });

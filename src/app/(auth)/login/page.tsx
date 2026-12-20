@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DemoButton } from "@/components/demo-button";
 import { AuthForm } from "../auth-form";
 import { LinkNotice } from "./link-notice";
 
@@ -16,6 +17,15 @@ export default function LoginPage() {
           <LinkNotice />
         </Suspense>
         <AuthForm mode="login" />
+      </div>
+      <div className="mt-8 border-t border-line pt-6">
+        <p className="text-sm font-medium">Just looking around?</p>
+        <p className="mt-1 text-sm text-ink-2">
+          Open the demo account with a property manager&apos;s documents. No sign-up needed.
+        </p>
+        <div className="mt-3">
+          <DemoButton />
+        </div>
       </div>
     </>
   );

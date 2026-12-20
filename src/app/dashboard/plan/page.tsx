@@ -69,7 +69,11 @@ async function PlanDetails({ searchParams }: { searchParams: PageProps<"/dashboa
             <span className="text-ink-3"> of {plan.documentLimit}</span>
           </dd>
         </dl>
-        <BillingButton kind={plan.id === "pro" ? "manage" : "upgrade"} />
+        {user.isDemo ? (
+          <p className="max-w-xs text-sm text-ink-2">Billing is turned off in the demo account.</p>
+        ) : (
+          <BillingButton kind={plan.id === "pro" ? "manage" : "upgrade"} />
+        )}
       </div>
 
       <PlanTable current={plan} />

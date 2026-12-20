@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+
+const DEMO_BILLING = "Billing is turned off in the demo account. Create a free account to try upgrading.";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe, getUserPlan, planById } from "@/lib/billing";
 
@@ -15,6 +17,7 @@ export type BillingState = { error?: string };
  */
 export async function startCheckout(): Promise<BillingState> {
   const user = await getCurrentUser();
+  if (user.isDemo) return { error: DEMO_BILLING };
   const supabase = await createClient();
   const current = await getUserPlan(supabase);
   if (current.plan.id === "pro") return { error: "You are already on the Pro plan." };
@@ -58,7 +61,7 @@ export async function startCheckout(): Promise<BillingState> {
 
 /** "Manage billing": Stripe's own page to change the card or cancel. */
 export async function openBillingPortal(): Promise<BillingState> {
-  await getCurrentUser();
+  if ((await getCurrentUser()).isDemo) return { error: DEMO_BILLING };
   const supabase = await createClient();
   const { stripeCustomerId } = await getUserPlan(supabase);
   if (!stripeCustomerId) return { error: "There is no billing account yet. Upgrade to Pro first." };

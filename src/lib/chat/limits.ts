@@ -1,13 +1,19 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Plan } from "@/lib/plans";
 
 /**
- * The daily question limit (Free: 20, Pro: 500, see src/lib/plans.ts).
- * Every question adds a row to the questions table; the count resets at
- * midnight UTC.
+ * The shared "Try the demo" account is one user for every visitor, so it gets
+ * a bigger daily limit than one Free user (20). Each question costs a fraction
+ * of a cent with Haiku, so 100 a day stays under about $1.
  */
-export async function questionsLeftToday(supabase: SupabaseClient, plan: Plan) {
+export const DEMO_DAILY_QUESTION_LIMIT = 100;
+
+/**
+ * How many questions the user can still ask today. The limit comes from their
+ * plan (Free: 20, Pro: 500, see src/lib/plans.ts). Every question adds a row
+ * to the questions table; the count resets at midnight UTC.
+ */
+export async function questionsLeftToday(supabase: SupabaseClient, dailyLimit: number) {
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
 
@@ -19,7 +25,7 @@ export async function questionsLeftToday(supabase: SupabaseClient, plan: Plan) {
     console.error("Counting questions failed:", error.code, error.message);
     throw new Error("count-failed");
   }
-  return Math.max(0, plan.dailyQuestionLimit - (count ?? 0));
+  return Math.max(0, dailyLimit - (count ?? 0));
 }
 
 /** Counts one question against today's limit. */

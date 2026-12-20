@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ChatPreview } from "@/components/chat-preview";
+import { DemoButton } from "@/components/demo-button";
 import { buttonClass } from "@/components/ui/button";
 import { PLANS } from "@/lib/plans";
 
@@ -34,15 +35,16 @@ function Hero() {
           Upload your handbook, fee schedule and maintenance FAQ. DocChat answers in plain English,
           cites the exact section, and says so when your documents don&apos;t cover a question.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/signup" className={buttonClass("primary")}>
+        <div className="mt-8 flex flex-wrap items-start gap-3">
+          <Link href="/signup" className={`${buttonClass("primary")} max-sm:h-10`}>
             Start for free
           </Link>
-          <Link href="/#how-it-works" className={buttonClass("secondary")}>
-            See how it works
-          </Link>
-          <span className="text-sm text-ink-3">Free plan, no credit card.</span>
+          <DemoButton />
         </div>
+        <p className="mt-3 text-sm text-ink-3">
+          Free plan, no credit card. Or try the demo: a property manager&apos;s handbook, fee schedule and
+          maintenance FAQ, ready to ask.
+        </p>
       </div>
 
       <div className="mt-12 lg:mt-16">
@@ -260,9 +262,12 @@ function FinalCta() {
             Create a free account, upload your first PDF, and ask it something.
           </p>
         </div>
-        <Link href="/signup" className={buttonClass("primary")}>
-          Start for free
-        </Link>
+        <div className="flex flex-wrap items-start gap-3">
+          <Link href="/signup" className={`${buttonClass("primary")} max-sm:h-10`}>
+            Start for free
+          </Link>
+          <DemoButton />
+        </div>
       </div>
     </section>
   );

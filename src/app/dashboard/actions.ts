@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { refresh } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { DEMO_READ_ONLY, getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getUserPlan } from "@/lib/billing";
 import { BUCKET, processDocument } from "@/lib/documents/process";
@@ -17,6 +17,7 @@ export type UploadState = { error?: string };
  */
 export async function uploadDocument(_prev: UploadState, formData: FormData): Promise<UploadState> {
   const user = await getCurrentUser();
+  if (user.isDemo) return { error: DEMO_READ_ONLY };
   const file = formData.get("file");
 
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a PDF file to upload." };
@@ -71,7 +72,7 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
 
 /** Process a failed (or stuck) document again, using the file already in Storage. */
 export async function retryDocument(id: string) {
-  await getCurrentUser();
+  if ((await getCurrentUser()).isDemo) return; // read-only (the buttons are hidden too)
   const supabase = await createClient();
 
   const { data: doc } = await supabase
@@ -87,7 +88,7 @@ export async function retryDocument(id: string) {
 
 /** Delete a document: its file in Storage, its row, and (automatically) its chunks. */
 export async function deleteDocument(id: string) {
-  await getCurrentUser();
+  if ((await getCurrentUser()).isDemo) return; // read-only (the buttons are hidden too)
   const supabase = await createClient();
 
   const { data: doc } = await supabase
