@@ -45,7 +45,7 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
    table together with its heading in one chunk; start every chunk with document title and section
    heading (e.g. "Fees & Pricing > 4. Pet Fees"); keep chunks under ~300 words (gte-small reads
    ~512 tokens).
-4. Tested OK by the owner (2026-12-20), not yet merged (branch `phase-4-chat`). Needs: SQL
+4. Done (merged to `main` 2026-12-22). Needs: SQL
    `supabase/migrations/20261219000000_match_chunks.sql` run, `ANTHROPIC_API_KEY` in `.env.local`
    and on Vercel (type Secret). Page `/dashboard/chat`, API `src/app/api/chat/route.ts` (NDJSON
    stream, see `src/lib/chat/types.ts`). Citations use the Claude API citations feature: each chunk
@@ -54,7 +54,7 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
    Claude, stream the answer, show numbered citations (see "Chat citations" below). System prompt:
    answer only from the provided chunks; say clearly when the documents don't cover the question;
    for safety emergencies, give the emergency instructions from the documents first.
-5. Tested OK by the owner (2026-12-20), not yet merged (branch `phase-5-stripe`, on top of 4). Needs:
+5. Done (merged to `main` 2026-12-22). Needs:
    SQL `supabase/migrations/20261219010000_subscriptions.sql` run; `SUPABASE_SECRET_KEY`,
    `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (all type Secret on Vercel); a Stripe webhook
    endpoint `/api/stripe/webhook` for `checkout.session.completed`,
@@ -62,7 +62,7 @@ Next.js 16 notes: middleware is `src/proxy.ts`; reading cookies or the current t
    activated in test mode. Page `/dashboard/plan`; the price is inline `price_data` from
    `src/lib/plans.ts` (no Stripe Product needed). Uploads respect the plan's document limit.
    Pricing page with Stripe Checkout (test mode); a Stripe webhook switches the user's plan to Pro.
-6. Built on branch `phase-6-polish` (on top of 5), waiting for the owner's test. Done: daily
+6. Done (merged to `main` 2026-12-22). Done: daily
    question limit (SQL `20261219020000_questions.sql`, already run); "Try the demo" on the landing
    and login pages logs into a shared demo account (`DEMO_EMAIL`/`DEMO_PASSWORD`, type Secret on
    Vercel) made by `npm run setup-demo` (confirmed user, demo-docs PDFs, `app_metadata.demo = true`).
