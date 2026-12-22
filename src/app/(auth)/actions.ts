@@ -55,6 +55,36 @@ export async function logOut() {
   redirect("/login");
 }
 
+/**
+ * "Try the demo": logs the visitor into the shared, read-only demo account
+ * (Harbor Lane's 3 PDFs, created by `npm run setup-demo`). Its email and
+ * password are server-only secrets, so visitors never see them.
+ */
+export async function tryDemo(): Promise<AuthFormState> {
+  const email = process.env.DEMO_EMAIL;
+  const password = process.env.DEMO_PASSWORD;
+  if (!email || !password) {
+    console.error("DEMO_EMAIL or DEMO_PASSWORD is not set. Add them to .env.local (and to Vercel).");
+    return { error: "The demo isn't available right now. Create a free account instead." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    console.error("Demo login failed:", error.code, error.message);
+    return { error: "The demo couldn't be opened. Try again in a minute." };
+  }
+
+  redirect("/dashboard/chat");
+}
+
+/** From the demo account to the sign-up page (logged-in users can't open it). */
+export async function leaveDemoToSignUp() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/signup");
+}
+
 /* ---------- helpers ---------- */
 
 function validate(email: string, password: string) {

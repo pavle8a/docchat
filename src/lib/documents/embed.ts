@@ -1,7 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const BATCH_SIZE = 10; // the "embed" Edge Function accepts at most 10 texts per call
+// The "embed" Edge Function accepts up to 10 texts per call, but 10 long
+// sections can use up its 2 seconds of CPU (error 546). 5 stays well inside.
+const BATCH_SIZE = 5;
 
 /**
  * Step 3 of processing a PDF: turn each chunk into an embedding, a list of 384
@@ -15,14 +17,21 @@ const BATCH_SIZE = 10; // the "embed" Edge Function accepts at most 10 texts per
 export async function embedTexts(supabase: SupabaseClient, texts: string[]) {
   const embeddings: number[][] = [];
   for (let i = 0; i < texts.length; i += BATCH_SIZE) {
-    const { data, error } = await supabase.functions.invoke<{ embeddings: number[][] }>("embed", {
-      body: { texts: texts.slice(i, i + BATCH_SIZE) },
-    });
-    if (error || !data?.embeddings) {
-      console.error("Embed function failed:", error);
-      throw new Error("embed-failed");
-    }
-    embeddings.push(...data.embeddings);
+    const batch = texts.slice(i, i + BATCH_SIZE);
+    // A function that was asleep sometimes fails its first call: try twice.
+    const result = (await embedBatch(supabase, batch)) ?? (await embedBatch(supabase, batch));
+    if (!result) throw new Error("embed-failed");
+    embeddings.push(...result);
   }
   return embeddings;
+}
+
+/** One call to the "embed" function. Returns null if it failed. */
+async function embedBatch(supabase: SupabaseClient, texts: string[]) {
+  const { data, error } = await supabase.functions.invoke<{ embeddings: number[][] }>("embed", {
+    body: { texts },
+  });
+  if (data?.embeddings) return data.embeddings;
+  console.error("Embed function failed:", error?.message ?? error);
+  return null;
 }

@@ -21,7 +21,9 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold">Documents</h1>
           <p className="mt-1 text-sm text-ink-2">The PDFs DocChat answers from.</p>
         </div>
-        <UploadButton />
+        <Suspense fallback={<div className="h-9 w-32" />}>
+          <UploadControl />
+        </Suspense>
       </div>
 
       <div className="mt-8">
@@ -46,8 +48,14 @@ type DocumentRow = {
   updated_at: string;
 };
 
+/** The upload button, hidden in the read-only demo account. */
+async function UploadControl() {
+  const user = await getCurrentUser();
+  return user.isDemo ? null : <UploadButton />;
+}
+
 async function DocumentList() {
-  await getCurrentUser();
+  const user = await getCurrentUser();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("documents")
@@ -95,9 +103,11 @@ async function DocumentList() {
             <th className="hidden w-20 px-4 py-3 text-right font-medium md:table-cell">Pages</th>
             <th className="hidden w-24 px-4 py-3 text-right font-medium md:table-cell">Size</th>
             <th className="hidden w-32 px-4 py-3 font-medium lg:table-cell">Uploaded</th>
-            <th className="w-36 px-4 py-3">
-              <span className="sr-only">Actions</span>
-            </th>
+            {!user.isDemo && (
+              <th className="w-36 px-4 py-3">
+                <span className="sr-only">Actions</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -121,13 +131,15 @@ async function DocumentList() {
               <td className="hidden px-4 py-3 tabular-nums text-ink-2 lg:table-cell">
                 {formatDate(doc.created_at)}
               </td>
-              <td className="px-4 py-2">
-                <DocumentActions
-                  id={doc.id}
-                  name={doc.file_name}
-                  canRetry={doc.status === "failed" || stuck.has(doc.id)}
-                />
-              </td>
+              {!user.isDemo && (
+                <td className="px-4 py-2">
+                  <DocumentActions
+                    id={doc.id}
+                    name={doc.file_name}
+                    canRetry={doc.status === "failed" || stuck.has(doc.id)}
+                  />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

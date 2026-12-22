@@ -2,9 +2,9 @@
 
 import { after } from "next/server";
 import { refresh } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { DEMO_READ_ONLY, getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { PLANS } from "@/lib/plans";
+import { getUserPlan } from "@/lib/billing";
 import { BUCKET, processDocument } from "@/lib/documents/process";
 import { MAX_FILE_MB } from "@/lib/documents/limits";
 
@@ -17,6 +17,7 @@ export type UploadState = { error?: string };
  */
 export async function uploadDocument(_prev: UploadState, formData: FormData): Promise<UploadState> {
   const user = await getCurrentUser();
+  if (user.isDemo) return { error: DEMO_READ_ONLY };
   const file = formData.get("file");
 
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a PDF file to upload." };
@@ -29,11 +30,16 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
 
   const supabase = await createClient();
 
-  // Plans are added in Phase 5; until then everyone is on the Free plan.
-  const limit = PLANS.find((p) => p.id === "free")!.documentLimit;
+  // Each plan holds a number of documents (src/lib/plans.ts).
+  const { plan } = await getUserPlan(supabase);
   const { count } = await supabase.from("documents").select("id", { count: "exact", head: true });
-  if ((count ?? 0) >= limit) {
-    return { error: `The Free plan holds up to ${limit} documents. Delete one to upload another.` };
+  if ((count ?? 0) >= plan.documentLimit) {
+    return {
+      error:
+        plan.id === "free"
+          ? `The Free plan holds up to ${plan.documentLimit} documents. Delete one, or upgrade to Pro on the Plan page.`
+          : `The ${plan.name} plan holds up to ${plan.documentLimit} documents. Delete one to upload another.`,
+    };
   }
 
   const id = crypto.randomUUID();
@@ -66,7 +72,7 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
 
 /** Process a failed (or stuck) document again, using the file already in Storage. */
 export async function retryDocument(id: string) {
-  await getCurrentUser();
+  if ((await getCurrentUser()).isDemo) return; // read-only (the buttons are hidden too)
   const supabase = await createClient();
 
   const { data: doc } = await supabase
@@ -82,7 +88,7 @@ export async function retryDocument(id: string) {
 
 /** Delete a document: its file in Storage, its row, and (automatically) its chunks. */
 export async function deleteDocument(id: string) {
-  await getCurrentUser();
+  if ((await getCurrentUser()).isDemo) return; // read-only (the buttons are hidden too)
   const supabase = await createClient();
 
   const { data: doc } = await supabase
